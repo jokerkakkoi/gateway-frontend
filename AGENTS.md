@@ -11,7 +11,9 @@ Pulsehub monitors independent atomic capabilities. Do not represent capabilities
 Atomic capability cards should stay airy and visual. Prefer horizontal icon-plus-value metrics over dense explanatory text; avoid labels like 最近, 延迟, and 周期 inside the card body.
 The desktop status wall shows four rows of four cards per page so metric blocks have enough breathing room. Responsive views keep the four-row rule by reducing cards per page with the column count.
 Keep the metric block inside atomic capability cards visually balanced between the API name and the bottom card edge.
+Metric block backgrounds inside atomic capability cards must leave a visible gap below the capability name; do not let the icon/value boxes touch or cover the name row.
 Sidebar and status wall count badges use the same compact two-digit pill styling. Keep these counts right-aligned and do not let rows without status dots place counts in the middle column.
 The capability wall title count represents the filtered total, not only the number of cards on the current page.
 Toolbar selects for status and group filters should use the same select chrome as the refresh interval control, with icons beside the select rather than a second framed wrapper.
+Search focus styling belongs on `.search-field:focus-within`; keep the inner input chrome transparent and preserve inline clear/reset icon controls for filter cleanup.
 Do not show yesterday-comparison copy under the global online-rate metric unless a real backend comparison source exists.

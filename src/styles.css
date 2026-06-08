@@ -454,6 +454,16 @@ button:focus-visible {
   box-shadow: 0 0 0 2px rgba(59, 183, 255, 0.2);
 }
 
+.search-field:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(59, 183, 255, 0.2);
+}
+
+.search-field input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 .select-field select {
   width: 86px;
   padding: 0 8px;
@@ -506,6 +516,24 @@ button:focus-visible {
   gap: 8px;
 }
 
+.filter-reset-button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(116, 180, 198, 0.24);
+  border-radius: 5px;
+  background: rgba(4, 18, 25, 0.72);
+  color: #86dcff;
+  cursor: pointer;
+}
+
+.filter-reset-button:disabled {
+  color: rgba(134, 220, 255, 0.36);
+  cursor: not-allowed;
+}
+
 .compact-select {
   height: 30px;
   padding: 0;
@@ -529,6 +557,7 @@ button:focus-visible {
 .search-field {
   width: 248px;
   height: 30px;
+  box-sizing: border-box;
   padding: 0 9px;
   border: 1px solid rgba(116, 180, 198, 0.24);
   border-radius: 5px;
@@ -538,10 +567,30 @@ button:focus-visible {
 
 .search-field input {
   min-width: 0;
+  flex: 1 1 auto;
   width: 100%;
   border: 0;
   background: transparent;
   padding: 0;
+}
+
+.search-clear-button {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(50, 111, 139, 0.32);
+  color: #a7d4e0;
+  cursor: pointer;
+}
+
+.search-clear-button:hover {
+  background: rgba(59, 183, 255, 0.2);
+  color: #ffffff;
 }
 
 .icon-button {
@@ -571,8 +620,8 @@ button:focus-visible {
   min-height: 0;
   padding: 10px;
   display: grid;
-  grid-template-rows: 20px auto minmax(48px, 1fr);
-  gap: 7px;
+  grid-template-rows: 20px minmax(18px, auto) minmax(44px, 1fr);
+  gap: 8px;
   border: 1px solid rgba(116, 180, 198, 0.18);
   border-radius: var(--radius);
   background:
@@ -668,8 +717,8 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  align-content: center;
-  align-items: center;
+  align-content: end;
+  align-items: end;
   color: var(--muted);
   font-size: 12px;
   line-height: 1;
@@ -677,8 +726,8 @@ button:focus-visible {
 
 .tile-facts span {
   min-width: 0;
-  height: 48px;
-  padding: 6px 4px;
+  height: 44px;
+  padding: 4px 4px;
   flex-direction: column;
   justify-content: center;
   gap: 4px;

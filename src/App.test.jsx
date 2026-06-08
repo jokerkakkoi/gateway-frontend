@@ -33,6 +33,9 @@ function renderDashboard({ width = 1440 } = {}) {
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
   globalThis.HTMLElement = dom.window.HTMLElement;
+  globalThis.HTMLInputElement = dom.window.HTMLInputElement;
+  globalThis.HTMLSelectElement = dom.window.HTMLSelectElement;
+  globalThis.InputEvent = dom.window.InputEvent;
   globalThis.Node = dom.window.Node;
   globalThis.Event = dom.window.Event;
   Object.defineProperty(globalThis, "navigator", {
@@ -54,12 +57,39 @@ function renderDashboard({ width = 1440 } = {}) {
     delete globalThis.window;
     delete globalThis.document;
     delete globalThis.HTMLElement;
+    delete globalThis.HTMLInputElement;
+    delete globalThis.HTMLSelectElement;
+    delete globalThis.InputEvent;
     delete globalThis.Node;
     delete globalThis.Event;
     delete globalThis.navigator;
   });
 
   return { dom, container };
+}
+
+function changeInputValue(dom, input, value) {
+  const valueSetter = Object.getOwnPropertyDescriptor(
+    dom.window.HTMLInputElement.prototype,
+    "value",
+  ).set;
+
+  input.attachEvent ??= (eventName, handler) => {
+    input.addEventListener(eventName.replace(/^on/, ""), handler);
+  };
+  input.detachEvent ??= (eventName, handler) => {
+    input.removeEventListener(eventName.replace(/^on/, ""), handler);
+  };
+
+  input.focus();
+  valueSetter.call(input, value);
+  const propertyChangeEvent = new dom.window.Event("propertychange", { bubbles: true });
+  Object.defineProperty(propertyChangeEvent, "propertyName", { value: "value" });
+  input.dispatchEvent(propertyChangeEvent);
+  input.dispatchEvent(
+    new dom.window.InputEvent("input", { bubbles: true, data: value, inputType: "insertText" }),
+  );
+  input.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
 }
 
 afterEach(() => {
@@ -84,12 +114,16 @@ describe("App", () => {
 
     expect(styles).toMatch(/\.dashboard-shell\s*\{[\s\S]*min-height:\s*900px;/);
     expect(styles).toMatch(
-      /\.capability-tile\s*\{[\s\S]*grid-template-rows:\s*20px auto minmax\(48px,\s*1fr\);/,
+      /\.capability-tile\s*\{[\s\S]*grid-template-rows:\s*20px minmax\(18px,\s*auto\) minmax\(44px,\s*1fr\);/,
     );
-    expect(styles).toMatch(/\.tile-facts\s*\{[^}]*align-items:\s*center;/);
-    expect(styles).toMatch(/\.tile-facts span\s*\{[^}]*height:\s*48px;/);
+    expect(styles).toMatch(/\.capability-tile\s*\{[\s\S]*gap:\s*8px;/);
+    expect(styles).toMatch(/\.tile-facts\s*\{[^}]*align-content:\s*end;/);
+    expect(styles).toMatch(/\.tile-facts\s*\{[^}]*align-items:\s*end;/);
+    expect(styles).toMatch(/\.tile-facts span\s*\{[^}]*height:\s*44px;/);
+    expect(styles).toMatch(/\.tile-facts span\s*\{[^}]*padding:\s*4px 4px;/);
     expect(styles).toMatch(/\.freshness-bar\s*\{[\s\S]*position:\s*absolute;[\s\S]*bottom:\s*0;/);
     expect(styles).not.toMatch(/grid-template-rows:\s*20px 25px minmax\(52px,\s*1fr\) 6px;/);
+    expect(styles).not.toMatch(/\.tile-facts\s*\{[^}]*align-content:\s*center;/);
     expect(styles).not.toMatch(/\.tile-facts span\s*\{[^}]*height:\s*100%;/);
   });
 
@@ -146,6 +180,74 @@ describe("App", () => {
       "border: 1px solid rgba(116, 180, 198, 0.24);",
     );
     expect(compactSelectInputRule).toContain("background: rgba(4, 18, 25, 0.72);");
+  });
+
+  it("keeps the search focus ring on the outer search field", () => {
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+    const searchFocusRule = getCssRule(styles, ".search-field:focus-within");
+    const searchInputFocusRule = getCssRule(styles, ".search-field input:focus");
+
+    expect(searchFocusRule).toContain("border-color: var(--blue);");
+    expect(searchFocusRule).toContain("box-shadow: 0 0 0 2px rgba(59, 183, 255, 0.2);");
+    expect(searchInputFocusRule).toContain("box-shadow: none;");
+  });
+
+  it("clears search text from the inline clear icon", () => {
+    const { dom, container } = renderDashboard();
+    const searchInput = container.querySelector(".search-field input");
+
+    act(() => {
+      changeInputValue(dom, searchInput, "支付");
+    });
+
+    expect(searchInput.value).toBe("支付");
+    expect(container.querySelectorAll(".capability-tile")).toHaveLength(4);
+
+    const clearButton = container.querySelector(".search-clear-button");
+    expect(clearButton).not.toBeNull();
+
+    act(() => {
+      clearButton.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+    });
+
+    expect(searchInput.value).toBe("");
+    expect(container.querySelectorAll(".capability-tile")).toHaveLength(16);
+  });
+
+  it("resets status, category, and search filters from the status toolbar icon", () => {
+    const { dom, container } = renderDashboard();
+    const [statusSelect, categorySelect] = container.querySelectorAll(".compact-select select");
+    const searchInput = container.querySelector(".search-field input");
+
+    statusSelect.value = "delayed";
+    act(() => {
+      statusSelect.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+    });
+
+    categorySelect.value = "支付相关";
+    act(() => {
+      categorySelect.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+    });
+
+    act(() => {
+      changeInputValue(dom, searchInput, "回调");
+    });
+
+    expect(statusSelect.value).toBe("delayed");
+    expect(categorySelect.value).toBe("支付相关");
+    expect(searchInput.value).toBe("回调");
+
+    const resetButton = container.querySelector(".filter-reset-button");
+    expect(resetButton).not.toBeNull();
+
+    act(() => {
+      resetButton.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+    });
+
+    expect(statusSelect.value).toBe("all");
+    expect(categorySelect.value).toBe("all");
+    expect(searchInput.value).toBe("");
+    expect(container.querySelectorAll(".capability-tile")).toHaveLength(16);
   });
 
   it("centers the wall pager in the gap below the status wall", () => {

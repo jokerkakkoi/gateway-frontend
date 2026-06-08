@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowCounterClockwise,
   ArrowsClockwise,
   Broadcast,
   CalendarDots,
@@ -13,6 +14,7 @@ import {
   SquaresFour,
   Timer,
   WarningDiamond,
+  X,
   XCircle,
 } from "@phosphor-icons/react";
 import {
@@ -201,6 +203,13 @@ export function App() {
     setSnapshot((current) => refreshSnapshot(current, new Date()));
   }
 
+  function handleResetFilters() {
+    setStatusFilter("all");
+    setCategoryFilter("all");
+    setSearch("");
+    setWallPage(1);
+  }
+
   useEffect(() => {
     setWallPage(1);
   }, [categoryFilter, search, statusFilter, wallPageSize]);
@@ -235,6 +244,7 @@ export function App() {
           now={now}
           onPageChange={setWallPage}
           onRefresh={handleRefresh}
+          onResetFilters={handleResetFilters}
           onSearch={setSearch}
           onSelect={setSelectedCapabilityId}
           onStatusChange={setStatusFilter}
@@ -438,6 +448,7 @@ function CapabilityWall({
   onCategoryChange,
   onPageChange,
   onRefresh,
+  onResetFilters,
   onSearch,
   onSelect,
   onStatusChange,
@@ -446,6 +457,9 @@ function CapabilityWall({
   statusFilter,
   pagination,
 }) {
+  const hasActiveFilters =
+    statusFilter !== "all" || categoryFilter !== "all" || search.trim() !== "";
+
   return (
     <section className="wall-panel">
       <div className="wall-toolbar">
@@ -456,6 +470,17 @@ function CapabilityWall({
         </div>
 
         <div className="toolbar-controls">
+          <button
+            aria-label="重置所有筛选"
+            className="filter-reset-button"
+            disabled={!hasActiveFilters}
+            onClick={onResetFilters}
+            title="重置所有筛选"
+            type="button"
+          >
+            <ArrowCounterClockwise size={16} weight="bold" />
+          </button>
+
           <label className="compact-select">
             <Funnel size={15} />
             <select
@@ -484,14 +509,26 @@ function CapabilityWall({
             </select>
           </label>
 
-          <label className="search-field">
+          <div className="search-field">
             <MagnifyingGlass size={17} />
             <input
+              aria-label="搜索能力名"
               onChange={(event) => onSearch(event.target.value)}
               placeholder="能力名"
               value={search}
             />
-          </label>
+            {search ? (
+              <button
+                aria-label="清空搜索"
+                className="search-clear-button"
+                onClick={() => onSearch("")}
+                title="清空搜索"
+                type="button"
+              >
+                <X size={14} weight="bold" />
+              </button>
+            ) : null}
+          </div>
 
           <button className="icon-button" onClick={onRefresh} title="立即同步" type="button">
             <ArrowsClockwise size={18} weight="bold" />
