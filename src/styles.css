@@ -132,6 +132,10 @@ button {
   border-color: rgba(255, 172, 34, 0.48);
 }
 
+.live-pill svg {
+  transform: translateY(-1px);
+}
+
 .metrics-strip {
   height: 100%;
   display: grid;
@@ -286,7 +290,7 @@ button {
   height: 31px;
   padding: 0 8px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 28px;
   align-items: center;
   gap: 8px;
   border: 1px solid transparent;
@@ -297,17 +301,28 @@ button {
   text-align: left;
 }
 
-.nav-row span:nth-child(2),
-.nav-row span:first-child {
+.nav-label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.nav-row strong {
-  min-width: 22px;
-  padding: 2px 5px;
+.count-pill {
+  inline-size: 28px;
+  height: 20px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
   border: 1px solid rgba(116, 180, 198, 0.22);
   border-radius: 4px;
   background: rgba(50, 111, 139, 0.32);
@@ -317,6 +332,12 @@ button {
   font-weight: 720;
   color: #a7d4e0;
   text-align: center;
+}
+
+.nav-row strong {
+  border: 1px solid rgba(116, 180, 198, 0.22);
+  border-radius: 4px;
+  background: rgba(50, 111, 139, 0.32);
 }
 
 .nav-row:hover,
@@ -440,10 +461,10 @@ button:focus-visible {
 
 .wall-panel {
   min-width: 0;
-  padding: 10px;
+  padding: 10px 10px 6px;
   display: grid;
-  grid-template-rows: 32px minmax(0, 1fr) 26px;
-  gap: 7px;
+  grid-template-rows: 32px minmax(0, 1fr) 34px;
+  gap: 8px;
 }
 
 .wall-toolbar,
@@ -487,17 +508,22 @@ button:focus-visible {
 
 .compact-select {
   height: 30px;
-  padding-left: 8px;
-  border: 1px solid rgba(116, 180, 198, 0.24);
-  border-radius: 5px;
-  background: rgba(4, 18, 25, 0.56);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--muted);
 }
 
+.compact-select svg {
+  flex: 0 0 auto;
+}
+
 .compact-select select {
-  width: 96px;
-  border: 0;
-  background: transparent;
+  width: 112px;
+  padding: 0 8px;
+  border: 1px solid rgba(116, 180, 198, 0.24);
+  background: rgba(4, 18, 25, 0.72);
 }
 
 .search-field {
@@ -734,6 +760,7 @@ button:focus-visible {
 
 .wall-footer {
   min-width: 0;
+  padding-top: 4px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1099,6 +1126,10 @@ button:focus-visible {
   .side-panel,
   .event-panel {
     min-height: 320px;
+  }
+
+  .wall-panel {
+    grid-template-rows: auto minmax(0, 1fr) 34px;
   }
 
   .capability-grid {

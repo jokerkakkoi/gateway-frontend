@@ -39,3 +39,10 @@ patches made since the previous QA pass:
 - Updated the document language metadata to Chinese.
 
 final result: passed
+
+**Style Refinement QA - 2026-06-08**
+- Desktop 1440 x 1024: status wall title count shows the filtered total `24` in the same compact pill style as sidebar counts. Sidebar status and category counts measure 28 x 20 px and stay right-aligned.
+- Desktop pagination: clicking 下一页 moves the wall to page 2/2, renders the remaining 8 capability cards, and keeps the title count at `24`.
+- Header: 全局在线率 no longer renders yesterday-comparison copy; LIVE icon is nudged into the visual center of the pill.
+- Toolbar controls: 全部状态 and 全部分组 use the same select chrome as 刷新间隔, while keeping their icons outside the select frame.
+- Mobile 390 x 844: capability wall stays at 4 cards per page with no horizontal overflow. Wrapped toolbar height expands before the card grid, so the filters no longer overlap the first capability card.
