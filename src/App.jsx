@@ -270,7 +270,6 @@ function Header({ autoRefresh, lastSyncAt, now, onToggleLive, summary }) {
     {
       label: "全局在线率",
       value: `${summary.onlineRate}%`,
-      trend: "较昨日 +0.6%",
       tone: "success",
     },
     {
@@ -318,7 +317,7 @@ function Header({ autoRefresh, lastSyncAt, now, onToggleLive, summary }) {
           <div className={`metric metric-${metric.tone}`} key={metric.label}>
             <span>{metric.label}</span>
             <strong>{metric.value}</strong>
-            <small>{metric.trend}</small>
+            {metric.trend && <small>{metric.trend}</small>}
           </div>
         ))}
       </div>
@@ -363,9 +362,13 @@ function Sidebar({
               onClick={() => onStatusChange(status)}
               type="button"
             >
-              {status !== "all" && <span className={`status-dot status-${status}`} />}
-              <span>{label}</span>
-              <strong>{count}</strong>
+              <span className="nav-label">
+                {status !== "all" && (
+                  <span className={`status-dot status-${status}`} aria-hidden="true" />
+                )}
+                <span className="nav-text">{label}</span>
+              </span>
+              <strong className="count-pill">{count}</strong>
             </button>
           ))}
         </div>
@@ -378,8 +381,10 @@ function Sidebar({
           onClick={() => onCategoryChange("all")}
           type="button"
         >
-          <span>全部分组</span>
-          <strong>{summary.total}</strong>
+          <span className="nav-label">
+            <span className="nav-text">全部分组</span>
+          </span>
+          <strong className="count-pill">{summary.total}</strong>
         </button>
         {categories.map((category) => (
           <button
@@ -388,8 +393,10 @@ function Sidebar({
             onClick={() => onCategoryChange(category)}
             type="button"
           >
-            <span>{category}</span>
-            <strong>{categoryCounts[category]}</strong>
+            <span className="nav-label">
+              <span className="nav-text">{category}</span>
+            </span>
+            <strong className="count-pill">{categoryCounts[category]}</strong>
           </button>
         ))}
       </section>
@@ -445,7 +452,7 @@ function CapabilityWall({
         <div className="section-title">
           <SquaresFour size={20} weight="duotone" />
           <h1>原子能力状态墙</h1>
-          <span>{capabilities.length}</span>
+          <span className="count-pill">{pagination.total}</span>
         </div>
 
         <div className="toolbar-controls">
@@ -481,7 +488,7 @@ function CapabilityWall({
             <MagnifyingGlass size={17} />
             <input
               onChange={(event) => onSearch(event.target.value)}
-              placeholder="搜索能力名或 Endpoint"
+              placeholder="能力名"
               value={search}
             />
           </label>

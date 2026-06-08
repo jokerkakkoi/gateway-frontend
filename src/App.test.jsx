@@ -11,6 +11,13 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const cleanupTasks = [];
 
+function getCssRule(styles, selector) {
+  const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = styles.match(new RegExp(`${escapedSelector}\\s*\\{([\\s\\S]*?)\\}`));
+
+  return match?.[1] ?? "";
+}
+
 function renderDashboard({ width = 1440 } = {}) {
   const dom = new JSDOM("<!doctype html><html><body><div id=\"root\"></div></body></html>", {
     url: "http://localhost/",
@@ -99,6 +106,69 @@ describe("App", () => {
     expect(styles).toMatch(/\.nav-row strong\s*\{[\s\S]*border:\s*1px solid rgba\(116,\s*180,\s*198,\s*0\.22\);/);
     expect(styles).toMatch(/\.nav-row strong\s*\{[\s\S]*border-radius:\s*4px;/);
     expect(styles).toMatch(/\.nav-row strong\s*\{[\s\S]*background:\s*rgba\(50,\s*111,\s*139,\s*0\.32\);/);
+  });
+
+  it("shows the total capability count in a compact wall title pill", () => {
+    const { container } = renderDashboard();
+    const countPill = container.querySelector(".wall-panel .section-title .count-pill");
+
+    expect(countPill).not.toBeNull();
+    expect(countPill.textContent).toBe("24");
+  });
+
+  it("keeps sidebar count pills right aligned with uniform two-digit sizing", () => {
+    const { container } = renderDashboard();
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+    const firstStatusRow = container.querySelector(".status-list .nav-row");
+
+    expect(firstStatusRow.querySelector(".nav-label").textContent).toContain("全部能力");
+    expect(firstStatusRow.querySelector(".count-pill").textContent).toBe("24");
+    expect(styles).toMatch(
+      /\.nav-row\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*28px;/,
+    );
+    expect(styles).toMatch(/\.count-pill\s*\{[\s\S]*(?:inline-size|width):\s*28px;/);
+    expect(styles).toMatch(/\.count-pill\s*\{[\s\S]*justify-self:\s*end;/);
+  });
+
+  it("removes yesterday comparison copy from the global online rate metric", () => {
+    const html = renderToString(<App />);
+
+    expect(html).not.toContain("较昨日");
+  });
+
+  it("uses refresh-select chrome for the capability wall filters", () => {
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+    const compactSelectRule = getCssRule(styles, ".compact-select");
+    const compactSelectInputRule = getCssRule(styles, ".compact-select select");
+
+    expect(compactSelectRule).toContain("border: 0;");
+    expect(compactSelectInputRule).toContain(
+      "border: 1px solid rgba(116, 180, 198, 0.24);",
+    );
+    expect(compactSelectInputRule).toContain("background: rgba(4, 18, 25, 0.72);");
+  });
+
+  it("centers the wall pager in the gap below the status wall", () => {
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+
+    expect(styles).toMatch(
+      /\.wall-panel\s*\{[\s\S]*grid-template-rows:\s*32px minmax\(0,\s*1fr\) 34px;/,
+    );
+    expect(styles).toMatch(/\.wall-footer\s*\{[\s\S]*padding-top:\s*4px;/);
+  });
+
+  it("lets the wrapped wall toolbar grow on responsive viewports", () => {
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+
+    expect(styles).toMatch(
+      /@media \(max-width:\s*1180px\)\s*\{[\s\S]*\.wall-panel\s*\{[\s\S]*grid-template-rows:\s*auto minmax\(0,\s*1fr\) 34px;/,
+    );
+  });
+
+  it("nudges the live indicator icon into the visual center of the pill", () => {
+    const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+
+    expect(styles).toMatch(/\.live-pill svg\s*\{[\s\S]*transform:\s*translateY\(-1px\);/);
   });
 
   it("updates the capability wall page size after a viewport resize", () => {
