@@ -12,7 +12,7 @@ focused region comparison evidence:
 
 **Required Fidelity Surfaces**
 - Fonts and typography: implementation uses Inter Variable for UI text and JetBrains Mono Variable for time, endpoint, latency, and numeric telemetry. The hierarchy matches the source intent: oversized brand/clock, compact metrics, dense 12-15px monitoring labels, and no visible text clipping in the status wall or timeline.
-- Spacing and layout rhythm: implementation keeps the same first-screen structure: top telemetry bar, left filters, central atomic status wall, right event stream, and bottom scheduler timeline. The status wall renders 20 tiles per page to preserve the five-row source rhythm, with pagination for the remaining atomic capabilities.
+- Spacing and layout rhythm: implementation keeps the same first-screen structure: top telemetry bar, left filters, central atomic status wall, right event stream, and bottom scheduler timeline. The status wall renders 16 tiles per page on desktop as a four-by-four wall, with responsive pagination for tablet and mobile widths.
 - Colors and visual tokens: semantic colors map to the source language: jade/green for online and successful checks, amber for delayed checks, red for offline/failures, and blue/violet accents on a dark graphite base. The UI avoids dependency lines and topology visuals.
 - Image quality and asset fidelity: the source contains no separate photographic or illustrative assets. Icons are from `@phosphor-icons/react`; the rest of the screen is product UI, status tokens, and data visualization.
 - Copy and content: implementation preserves the product framing in Chinese: Pulsehub, 原子能力状态墙, 能力分组, 事件流, 调度时间线, online/delayed/offline status, backend schedule cadence, last check, latency, and endpoint display. Mock data is intentionally smaller than the source design count so the frontend is demonstrable before backend integration.
@@ -21,7 +21,7 @@ focused region comparison evidence:
 - Backend response contracts are not defined yet. The current frontend uses mock snapshots that model backend-produced scheduled check results.
 
 **Implementation Checklist**
-- Keep 20 capability tiles visible per page on desktop.
+- Keep 16 capability tiles visible per page on desktop.
 - Keep capabilities visually independent with no connecting lines or dependency graph.
 - Keep scheduler timeline based on each capability's own cadence.
 - Keep filters, search, refresh, live toggle, and pagination interactive.
@@ -34,5 +34,8 @@ patches made since the previous QA pass:
 - Added capability wall pagination to avoid clipping the sixth row.
 - Compressed capability tile internals to remove text overlap.
 - Compressed scheduler timeline row height so all cadence rows are visible.
+- Fixed responsive capability wall pagination after viewport resize.
+- Wired event stream filtering for all, abnormal, and recovery events.
+- Updated the document language metadata to Chinese.
 
 final result: passed

@@ -87,6 +87,7 @@ export function App() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [eventFilter, setEventFilter] = useState("all");
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState(5);
   const [selectedCapabilityId, setSelectedCapabilityId] = useState("pay-callback");
@@ -151,8 +152,19 @@ export function App() {
         page: wallPage,
         pageSize: wallPageSize,
       }),
-    [filteredCapabilities, wallPage],
+    [filteredCapabilities, wallPage, wallPageSize],
   );
+  const filteredEvents = useMemo(() => {
+    if (eventFilter === "abnormal") {
+      return snapshot.events.filter((event) => event.status !== "online");
+    }
+
+    if (eventFilter === "recover") {
+      return snapshot.events.filter((event) => event.type === "恢复");
+    }
+
+    return snapshot.events;
+  }, [eventFilter, snapshot.events]);
   const timelineCapabilities = useMemo(
     () =>
       snapshot.capabilities
@@ -181,6 +193,10 @@ export function App() {
     snapshot.capabilities.find((capability) => capability.id === selectedCapabilityId) ??
     snapshot.capabilities[0];
 
+  function handleToggleAutoRefresh() {
+    setAutoRefresh((value) => !value);
+  }
+
   function handleRefresh() {
     setSnapshot((current) => refreshSnapshot(current, new Date()));
   }
@@ -195,7 +211,7 @@ export function App() {
         autoRefresh={autoRefresh}
         lastSyncAt={snapshot.lastSyncAt}
         now={now}
-        onToggleLive={() => setAutoRefresh((value) => !value)}
+        onToggleLive={handleToggleAutoRefresh}
         summary={summary}
       />
 
@@ -207,6 +223,7 @@ export function App() {
           categoryFilter={categoryFilter}
           onCategoryChange={setCategoryFilter}
           onRefreshIntervalChange={setRefreshInterval}
+          onToggleAutoRefresh={handleToggleAutoRefresh}
           onStatusChange={setStatusFilter}
           refreshInterval={refreshInterval}
           statusFilter={statusFilter}
@@ -231,8 +248,10 @@ export function App() {
         />
 
         <EventPanel
-          events={snapshot.events}
+          eventFilter={eventFilter}
+          events={filteredEvents}
           now={now}
+          onEventFilterChange={setEventFilter}
           selectedCapability={selectedCapability}
         />
       </section>
@@ -319,6 +338,7 @@ function Sidebar({
   categoryFilter,
   onCategoryChange,
   onRefreshIntervalChange,
+  onToggleAutoRefresh,
   onStatusChange,
   refreshInterval,
   statusFilter,
@@ -375,10 +395,17 @@ function Sidebar({
       </section>
 
       <section className="panel-section refresh-section">
-        <div className="refresh-head">
+        <button
+          aria-checked={autoRefresh}
+          aria-label={autoRefresh ? "关闭自动刷新" : "开启自动刷新"}
+          className="refresh-head refresh-toggle"
+          onClick={onToggleAutoRefresh}
+          role="switch"
+          type="button"
+        >
           <span>自动刷新</span>
           <span className={autoRefresh ? "switch is-on" : "switch"} aria-hidden="true" />
-        </div>
+        </button>
         <label className="select-field">
           <span>刷新间隔</span>
           <select
@@ -518,7 +545,10 @@ function CapabilityTile({ capability, now, onSelect, selected }) {
   const status = statusMeta[capability.status];
   const StatusIcon = status.icon;
   const freshness = getFreshnessState(capability, now);
-  const freshnessTone = freshnessMeta[freshness];
+  const freshnessTone = {
+    ...freshnessMeta[freshness],
+    tone: status.tone === "success" ? freshnessMeta[freshness].tone : status.tone,
+  };
   const display = getCapabilityTileDisplay(capability, now);
 
   return (
@@ -559,12 +589,15 @@ function CapabilityTile({ capability, now, onSelect, selected }) {
   );
 }
 
-function EventPanel({ events, now, selectedCapability }) {
+function EventPanel({ eventFilter, events, now, onEventFilterChange, selectedCapability }) {
   return (
     <aside className="event-panel">
       <div className="event-toolbar">
         <h2>事件流</h2>
-        <select defaultValue="all">
+        <select
+          onChange={(event) => onEventFilterChange(event.target.value)}
+          value={eventFilter}
+        >
           <option value="all">全部事件</option>
           <option value="abnormal">异常事件</option>
           <option value="recover">恢复事件</option>

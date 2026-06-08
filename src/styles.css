@@ -252,6 +252,32 @@ button {
   padding-top: 12px;
   border-top: 1px solid var(--line);
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: rgba(126, 221, 228, 0.48) rgba(4, 18, 25, 0.34);
+}
+
+.category-section::-webkit-scrollbar {
+  width: 8px;
+}
+
+.category-section::-webkit-scrollbar-button {
+  display: none;
+}
+
+.category-section::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(4, 18, 25, 0.34);
+}
+
+.category-section::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(4, 18, 25, 0.34);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(126, 221, 228, 0.62), rgba(50, 111, 139, 0.72));
+}
+
+.category-section::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(126, 221, 228, 0.82), rgba(59, 183, 255, 0.68));
 }
 
 .nav-row {
@@ -280,10 +306,17 @@ button {
 }
 
 .nav-row strong {
+  min-width: 22px;
+  padding: 2px 5px;
+  border: 1px solid rgba(116, 180, 198, 0.22);
+  border-radius: 4px;
+  background: rgba(50, 111, 139, 0.32);
   font-family: "JetBrains Mono Variable", Consolas, monospace;
-  font-size: 13px;
-  font-weight: 620;
-  color: #cce3e8;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 720;
+  color: #a7d4e0;
+  text-align: center;
 }
 
 .nav-row:hover,
@@ -328,6 +361,19 @@ button {
   justify-content: space-between;
   color: #d9eff2;
   font-size: 14px;
+}
+
+.refresh-toggle {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.refresh-toggle:hover .switch {
+  box-shadow: 0 0 0 2px rgba(126, 221, 228, 0.14);
 }
 
 .switch {
