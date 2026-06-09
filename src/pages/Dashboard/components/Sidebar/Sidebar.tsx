@@ -1,3 +1,19 @@
+import type { StatusSummary } from "../../../../types";
+
+interface SidebarProps {
+  autoRefresh: boolean;
+  categories: string[];
+  categoryCounts: Record<string, number>;
+  categoryFilter: string;
+  onCategoryChange: (category: string) => void;
+  onRefreshIntervalChange: (interval: number) => void;
+  onToggleAutoRefresh: () => void;
+  onStatusChange: (status: string) => void;
+  refreshInterval: number;
+  statusFilter: string;
+  summary: StatusSummary;
+}
+
 export function Sidebar({
   autoRefresh,
   categories,
@@ -10,8 +26,8 @@ export function Sidebar({
   refreshInterval,
   statusFilter,
   summary,
-}) {
-  const statuses = [
+}: SidebarProps) {
+  const statuses: [string, string, number][] = [
     ["all", "全部能力", summary.total],
     ["online", "在线", summary.online],
     ["delayed", "延迟", summary.delayed],

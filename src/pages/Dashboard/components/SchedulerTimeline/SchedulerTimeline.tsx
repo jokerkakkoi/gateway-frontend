@@ -1,9 +1,16 @@
 import { CalendarDots } from "@phosphor-icons/react";
-import { formatClock } from "../../../../utils/dashboardModel.js";
-import { timelineMinutes } from "../../dashboardMeta.jsx";
-import { TimelineRow } from "../TimelineRow/TimelineRow.jsx";
+import type { Capability, SchedulerWindow } from "../../../../types";
+import { formatClock } from "../../../../utils/dashboardModel";
+import { timelineMinutes } from "../../dashboardMeta";
+import { TimelineRow } from "../TimelineRow/TimelineRow";
 
-export function SchedulerTimeline({ capabilities, now, schedulerWindow }) {
+interface SchedulerTimelineProps {
+  capabilities: Capability[];
+  now: Date;
+  schedulerWindow: SchedulerWindow;
+}
+
+export function SchedulerTimeline({ capabilities, now, schedulerWindow }: SchedulerTimelineProps) {
   return (
     <section className="timeline-panel">
       <div className="timeline-header">

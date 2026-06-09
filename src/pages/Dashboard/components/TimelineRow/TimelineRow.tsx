@@ -1,12 +1,19 @@
+import type { Capability, SchedulerWindow } from "../../../../types";
 import {
   buildTimelineTicks,
   formatCadence,
   formatClock,
   getFreshnessState,
-} from "../../../../utils/dashboardModel.js";
-import { freshnessMeta } from "../../dashboardMeta.jsx";
+} from "../../../../utils/dashboardModel";
+import { freshnessMeta } from "../../dashboardMeta";
 
-export function TimelineRow({ capability, now, schedulerWindow }) {
+interface TimelineRowProps {
+  capability: Capability;
+  now: Date;
+  schedulerWindow: SchedulerWindow;
+}
+
+export function TimelineRow({ capability, now, schedulerWindow }: TimelineRowProps) {
   const ticks = buildTimelineTicks(capability, schedulerWindow);
   const freshness = getFreshnessState(capability, now);
   const freshnessTone = freshnessMeta[freshness];

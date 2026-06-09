@@ -1,4 +1,16 @@
-export function buildStatusSummary(capabilities) {
+import type {
+  Capability,
+  CapabilityFilters,
+  CapabilityTileDisplay,
+  CapabilityTileMetric,
+  FreshnessState,
+  PaginatedCapabilities,
+  SchedulerWindow,
+  StatusSummary,
+  TimelineTick,
+} from "../types";
+
+export function buildStatusSummary(capabilities: Capability[]): StatusSummary {
   const total = capabilities.length;
   const online = capabilities.filter((capability) => capability.status === "online").length;
   const delayed = capabilities.filter((capability) => capability.status === "delayed").length;
@@ -15,7 +27,7 @@ export function buildStatusSummary(capabilities) {
   };
 }
 
-export function applyCapabilityFilters(capabilities, filters) {
+export function applyCapabilityFilters(capabilities: Capability[], filters: CapabilityFilters): Capability[] {
   const status = filters.status ?? "all";
   const category = filters.category ?? "all";
   const search = (filters.search ?? "").trim().toLowerCase();
@@ -37,7 +49,7 @@ export function applyCapabilityFilters(capabilities, filters) {
   });
 }
 
-export function getFreshnessState(capability, now = new Date()) {
+export function getFreshnessState(capability: Capability, now: Date = new Date()): FreshnessState {
   const lastChecked = new Date(capability.lastCheckedAt);
   const ageMs = Math.max(0, now.getTime() - lastChecked.getTime());
   const intervalMs = capability.checkIntervalSec * 1000;
@@ -54,7 +66,7 @@ export function getFreshnessState(capability, now = new Date()) {
   return "overdue";
 }
 
-export function getSchedulerWindow(capabilities, options) {
+export function getSchedulerWindow(capabilities: Capability[], options: { now: Date; minutes?: number }): SchedulerWindow {
   const now = options.now;
   const minutes = options.minutes ?? 5;
   const durationMs = minutes * 60 * 1000;
@@ -77,18 +89,18 @@ export function getSchedulerWindow(capabilities, options) {
   };
 }
 
-export function getCapabilityCategories(capabilities) {
+export function getCapabilityCategories(capabilities: Capability[]): string[] {
   return [...new Set(capabilities.map((capability) => capability.category))];
 }
 
-export function getCategoryCounts(capabilities) {
-  return capabilities.reduce((counts, capability) => {
+export function getCategoryCounts(capabilities: Capability[]): Record<string, number> {
+  return capabilities.reduce<Record<string, number>>((counts, capability) => {
     counts[capability.category] = (counts[capability.category] ?? 0) + 1;
     return counts;
   }, {});
 }
 
-export function paginateCapabilities(capabilities, options) {
+export function paginateCapabilities(capabilities: Capability[], options: { page: number; pageSize: number }): PaginatedCapabilities {
   const pageSize = options.pageSize;
   const pageCount = Math.max(1, Math.ceil(capabilities.length / pageSize));
   const page = Math.min(pageCount, Math.max(1, options.page));
@@ -103,7 +115,7 @@ export function paginateCapabilities(capabilities, options) {
   };
 }
 
-export function getResponsiveWallPageSize(viewportWidth) {
+export function getResponsiveWallPageSize(viewportWidth: number): number {
   const width = Number.isFinite(viewportWidth) ? viewportWidth : 1440;
 
   if (width <= 720) {
@@ -117,28 +129,28 @@ export function getResponsiveWallPageSize(viewportWidth) {
   return 16;
 }
 
-export function getCapabilityTileDisplay(capability, now = new Date()) {
+export function getCapabilityTileDisplay(capability: { name: string; endpoint: string; latencyMs?: number | null; checkIntervalSec?: number; lastCheckedAt?: string }, now: Date = new Date()): CapabilityTileDisplay {
   return {
     name: capability.name,
     method: capability.endpoint.split(" ")[0] || "",
     metrics: [
       {
         id: "checked",
-        value: formatCompactRelativeSeconds(capability.lastCheckedAt, now),
+        value: formatCompactRelativeSeconds(capability.lastCheckedAt ?? new Date().toISOString(), now),
       },
       {
         id: "latency",
-        value: formatLatency(capability.latencyMs),
+        value: formatLatency(capability.latencyMs ?? null),
       },
       {
         id: "cadence",
-        value: formatCadence(capability.checkIntervalSec),
+        value: formatCadence(capability.checkIntervalSec ?? 0),
       },
     ],
   };
 }
 
-function formatCompactRelativeSeconds(date, now = new Date()) {
+function formatCompactRelativeSeconds(date: string | Date, now: Date = new Date()): string {
   const diffSec = Math.max(0, Math.round((now.getTime() - new Date(date).getTime()) / 1000));
 
   if (diffSec < 60) {
@@ -148,27 +160,27 @@ function formatCompactRelativeSeconds(date, now = new Date()) {
   return `${Math.floor(diffSec / 60)}m`;
 }
 
-export function formatClock(date) {
+export function formatClock(date: Date | string): string {
   return new Intl.DateTimeFormat("zh-CN", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
     timeZone: "Asia/Hong_Kong",
-  }).format(date);
+  }).format(typeof date === "string" ? new Date(date) : date);
 }
 
-export function formatDateLine(date) {
+export function formatDateLine(date: Date | string): string {
   return new Intl.DateTimeFormat("zh-CN", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     weekday: "short",
     timeZone: "Asia/Hong_Kong",
-  }).format(date);
+  }).format(typeof date === "string" ? new Date(date) : date);
 }
 
-export function formatRelativeSeconds(date, now = new Date()) {
+export function formatRelativeSeconds(date: string | Date, now: Date = new Date()): string {
   const diffSec = Math.max(0, Math.round((now.getTime() - new Date(date).getTime()) / 1000));
 
   if (diffSec < 60) {
@@ -180,11 +192,11 @@ export function formatRelativeSeconds(date, now = new Date()) {
   return `${minutes}m ${seconds}s 前`;
 }
 
-export function formatLatency(latencyMs) {
+export function formatLatency(latencyMs: number | null): string {
   return latencyMs == null ? "--" : `${latencyMs}ms`;
 }
 
-export function formatCadence(seconds) {
+export function formatCadence(seconds: number): string {
   if (seconds < 60) {
     return `${seconds}s`;
   }
@@ -193,8 +205,8 @@ export function formatCadence(seconds) {
   return `${Number.isInteger(minutes) ? minutes : minutes.toFixed(1)}m`;
 }
 
-export function buildTimelineTicks(capability, window) {
-  const ticks = [];
+export function buildTimelineTicks(capability: Capability, window: SchedulerWindow): TimelineTick[] {
+  const ticks: TimelineTick[] = [];
   const startMs = window.start.getTime();
   const endMs = window.end.getTime();
   const durationMs = endMs - startMs;
@@ -221,6 +233,6 @@ export function buildTimelineTicks(capability, window) {
   return ticks.reverse();
 }
 
-function clampPercentage(value) {
+function clampPercentage(value: number): number {
   return Math.min(100, Math.max(0, value));
 }

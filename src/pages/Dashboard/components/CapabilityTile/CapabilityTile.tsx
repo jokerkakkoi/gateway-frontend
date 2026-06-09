@@ -1,10 +1,18 @@
+import type { Capability } from "../../../../types";
 import {
   getCapabilityTileDisplay,
   getFreshnessState,
-} from "../../../../utils/dashboardModel.js";
-import { freshnessMeta, statusMeta, tileMetricIcons } from "../../dashboardMeta.jsx";
+} from "../../../../utils/dashboardModel";
+import { freshnessMeta, statusMeta, tileMetricIcons } from "../../dashboardMeta";
 
-export function CapabilityTile({ capability, now, onSelect, selected }) {
+interface CapabilityTileProps {
+  capability: Capability;
+  now: Date;
+  onSelect: (id: string) => void;
+  selected: boolean;
+}
+
+export function CapabilityTile({ capability, now, onSelect, selected }: CapabilityTileProps) {
   const status = statusMeta[capability.status];
   const StatusIcon = status.icon;
   const freshness = getFreshnessState(capability, now);

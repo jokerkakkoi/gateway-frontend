@@ -6,8 +6,9 @@ import {
   WarningDiamond,
   XCircle,
 } from "@phosphor-icons/react";
+import type { FreshnessMetaEntry, MetricIcons, StatusMetaEntry } from "../../types";
 
-export const statusMeta = {
+export const statusMeta: Record<string, StatusMetaEntry> = {
   online: {
     label: "在线",
     tone: "success",
@@ -25,7 +26,7 @@ export const statusMeta = {
   },
 };
 
-export const freshnessMeta = {
+export const freshnessMeta: Record<string, FreshnessMetaEntry> = {
   fresh: {
     label: "新鲜",
     tone: "success",
@@ -42,7 +43,7 @@ export const freshnessMeta = {
 
 export const timelineMinutes = 5;
 
-export const tileMetricIcons = {
+export const tileMetricIcons: MetricIcons = {
   checked: ClockCounterClockwise,
   latency: Pulse,
   cadence: Timer,
