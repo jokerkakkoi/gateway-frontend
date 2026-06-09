@@ -1,7 +1,16 @@
 import { Broadcast, Pause } from "@phosphor-icons/react";
-import { formatClock, formatDateLine } from "../../../../utils/dashboardModel.js";
+import { formatClock, formatDateLine } from "../../../../utils/dashboardModel";
+import type { StatusSummary } from "../../../../types";
 
-export function Header({ autoRefresh, lastSyncAt, now, onToggleLive, summary }) {
+interface HeaderProps {
+  autoRefresh: boolean;
+  lastSyncAt: Date;
+  now: Date;
+  onToggleLive: () => void;
+  summary: StatusSummary;
+}
+
+export function Header({ autoRefresh, lastSyncAt, now, onToggleLive, summary }: HeaderProps) {
   const metrics = [
     {
       label: "全局在线率",
@@ -53,7 +62,7 @@ export function Header({ autoRefresh, lastSyncAt, now, onToggleLive, summary }) 
           <div className={`metric metric-${metric.tone}`} key={metric.label}>
             <span>{metric.label}</span>
             <strong>{metric.value}</strong>
-            {metric.trend && <small>{metric.trend}</small>}
+            {"trend" in metric && metric.trend && <small>{metric.trend}</small>}
           </div>
         ))}
       </div>

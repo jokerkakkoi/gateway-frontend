@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { Capability } from "../../types";
 import {
   applyCapabilityFilters,
   buildStatusSummary,
@@ -6,16 +7,16 @@ import {
   getCategoryCounts,
   getSchedulerWindow,
   paginateCapabilities,
-} from "../../utils/dashboardModel.js";
-import { useResponsiveWallPageSize } from "../../hooks/useResponsiveWallPageSize.js";
-import { DashboardLayout } from "../../layouts/DashboardLayout.jsx";
-import { fetchDashboardSnapshot, refreshDashboardSnapshot } from "../../services/pulsehubApi.js";
-import { Header } from "./components/Header/Header.jsx";
-import { Sidebar } from "./components/Sidebar/Sidebar.jsx";
-import { CapabilityWall } from "./components/CapabilityWall/CapabilityWall.jsx";
-import { EventPanel } from "./components/EventPanel/EventPanel.jsx";
-import { SchedulerTimeline } from "./components/SchedulerTimeline/SchedulerTimeline.jsx";
-import { timelineMinutes } from "./dashboardMeta.jsx";
+} from "../../utils/dashboardModel";
+import { useResponsiveWallPageSize } from "../../hooks/useResponsiveWallPageSize";
+import { DashboardLayout } from "../../layouts/DashboardLayout";
+import { fetchDashboardSnapshot, refreshDashboardSnapshot } from "../../services/pulsehubApi";
+import { Header } from "./components/Header/Header";
+import { Sidebar } from "./components/Sidebar/Sidebar";
+import { CapabilityWall } from "./components/CapabilityWall/CapabilityWall";
+import { EventPanel } from "./components/EventPanel/EventPanel";
+import { SchedulerTimeline } from "./components/SchedulerTimeline/SchedulerTimeline";
+import { timelineMinutes } from "./dashboardMeta";
 
 export function DashboardPage() {
   const [now, setNow] = useState(() => new Date());
@@ -111,7 +112,7 @@ export function DashboardPage() {
       }),
     [now, timelineCapabilities],
   );
-  const selectedCapability =
+  const selectedCapability: Capability | undefined =
     snapshot.capabilities.find((capability) => capability.id === selectedCapabilityId) ??
     snapshot.capabilities[0];
 

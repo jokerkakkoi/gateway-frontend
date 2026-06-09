@@ -7,7 +7,26 @@ import {
   SquaresFour,
   X,
 } from "@phosphor-icons/react";
-import { CapabilityTile } from "../CapabilityTile/CapabilityTile.jsx";
+import type { Capability, PaginatedCapabilities } from "../../../../types";
+import { CapabilityTile } from "../CapabilityTile/CapabilityTile";
+
+interface CapabilityWallProps {
+  capabilities: Capability[];
+  categories: string[];
+  categoryFilter: string;
+  now: Date;
+  onCategoryChange: (category: string) => void;
+  onPageChange: (page: number) => void;
+  onRefresh: () => void;
+  onResetFilters: () => void;
+  onSearch: (search: string) => void;
+  onSelect: (id: string) => void;
+  onStatusChange: (status: string) => void;
+  search: string;
+  selectedCapabilityId: string | undefined;
+  statusFilter: string;
+  pagination: PaginatedCapabilities;
+}
 
 export function CapabilityWall({
   capabilities,
@@ -25,7 +44,7 @@ export function CapabilityWall({
   selectedCapabilityId,
   statusFilter,
   pagination,
-}) {
+}: CapabilityWallProps) {
   const hasActiveFilters =
     statusFilter !== "all" || categoryFilter !== "all" || search.trim() !== "";
 

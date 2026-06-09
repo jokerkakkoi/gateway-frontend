@@ -5,13 +5,13 @@ import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it } from "vitest";
-import { App } from "./App.jsx";
+import { App } from "./App";
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-const cleanupTasks = [];
+const cleanupTasks: Array<() => void> = [];
 
-function getCssRule(styles, selector) {
+function getCssRule(styles: string, selector: string): string {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const match = styles.match(new RegExp(`${escapedSelector}\\s*\\{([\\s\\S]*?)\\}`));
 
@@ -22,7 +22,7 @@ function renderDashboard({ width = 1440 } = {}) {
   const dom = new JSDOM("<!doctype html><html><body><div id=\"root\"></div></body></html>", {
     url: "http://localhost/",
   });
-  const container = dom.window.document.getElementById("root");
+  const container = dom.window.document.getElementById("root")!;
 
   Object.defineProperty(dom.window, "innerWidth", {
     configurable: true,
@@ -30,7 +30,7 @@ function renderDashboard({ width = 1440 } = {}) {
     writable: true,
   });
 
-  globalThis.window = dom.window;
+  globalThis.window = dom.window as unknown as Window & typeof globalThis;
   globalThis.document = dom.window.document;
   globalThis.HTMLElement = dom.window.HTMLElement;
   globalThis.HTMLInputElement = dom.window.HTMLInputElement;
@@ -54,30 +54,30 @@ function renderDashboard({ width = 1440 } = {}) {
       root.unmount();
     });
     dom.window.close();
-    delete globalThis.window;
-    delete globalThis.document;
-    delete globalThis.HTMLElement;
-    delete globalThis.HTMLInputElement;
-    delete globalThis.HTMLSelectElement;
-    delete globalThis.InputEvent;
-    delete globalThis.Node;
-    delete globalThis.Event;
-    delete globalThis.navigator;
+    delete (globalThis as Record<string, unknown>).window;
+    delete (globalThis as Record<string, unknown>).document;
+    delete (globalThis as Record<string, unknown>).HTMLElement;
+    delete (globalThis as Record<string, unknown>).HTMLInputElement;
+    delete (globalThis as Record<string, unknown>).HTMLSelectElement;
+    delete (globalThis as Record<string, unknown>).InputEvent;
+    delete (globalThis as Record<string, unknown>).Node;
+    delete (globalThis as Record<string, unknown>).Event;
+    delete (globalThis as Record<string, unknown>).navigator;
   });
 
   return { dom, container };
 }
 
-function changeInputValue(dom, input, value) {
+function changeInputValue(dom: JSDOM, input: HTMLInputElement, value: string) {
   const valueSetter = Object.getOwnPropertyDescriptor(
     dom.window.HTMLInputElement.prototype,
     "value",
-  ).set;
+  )!.set!;
 
-  input.attachEvent ??= (eventName, handler) => {
+  (input as unknown as Record<string, unknown>).attachEvent ??= (eventName: string, handler: EventListener) => {
     input.addEventListener(eventName.replace(/^on/, ""), handler);
   };
-  input.detachEvent ??= (eventName, handler) => {
+  (input as unknown as Record<string, unknown>).detachEvent ??= (eventName: string, handler: EventListener) => {
     input.removeEventListener(eventName.replace(/^on/, ""), handler);
   };
 
@@ -94,7 +94,7 @@ function changeInputValue(dom, input, value) {
 
 afterEach(() => {
   while (cleanupTasks.length > 0) {
-    cleanupTasks.pop()();
+    cleanupTasks.pop()!();
   }
 });
 
@@ -147,16 +147,16 @@ describe("App", () => {
     const countPill = container.querySelector(".wall-panel .section-title .count-pill");
 
     expect(countPill).not.toBeNull();
-    expect(countPill.textContent).toBe("24");
+    expect(countPill!.textContent).toBe("24");
   });
 
   it("keeps sidebar count pills right aligned with uniform two-digit sizing", () => {
     const { container } = renderDashboard();
     const styles = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
-    const firstStatusRow = container.querySelector(".status-list .nav-row");
+    const firstStatusRow = container.querySelector(".status-list .nav-row")!;
 
-    expect(firstStatusRow.querySelector(".nav-label").textContent).toContain("全部能力");
-    expect(firstStatusRow.querySelector(".count-pill").textContent).toBe("24");
+    expect(firstStatusRow.querySelector(".nav-label")!.textContent).toContain("全部能力");
+    expect(firstStatusRow.querySelector(".count-pill")!.textContent).toBe("24");
     expect(styles).toMatch(
       /\.nav-row\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*28px;/,
     );
@@ -194,7 +194,7 @@ describe("App", () => {
 
   it("clears search text from the inline clear icon", () => {
     const { dom, container } = renderDashboard();
-    const searchInput = container.querySelector(".search-field input");
+    const searchInput = container.querySelector(".search-field input") as HTMLInputElement;
 
     act(() => {
       changeInputValue(dom, searchInput, "支付");
@@ -207,7 +207,7 @@ describe("App", () => {
     expect(clearButton).not.toBeNull();
 
     act(() => {
-      clearButton.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+      clearButton!.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     });
 
     expect(searchInput.value).toBe("");
@@ -216,8 +216,8 @@ describe("App", () => {
 
   it("resets status, category, and search filters from the status toolbar icon", () => {
     const { dom, container } = renderDashboard();
-    const [statusSelect, categorySelect] = container.querySelectorAll(".compact-select select");
-    const searchInput = container.querySelector(".search-field input");
+    const [statusSelect, categorySelect] = container.querySelectorAll(".compact-select select") as NodeListOf<HTMLSelectElement>;
+    const searchInput = container.querySelector(".search-field input") as HTMLInputElement;
 
     statusSelect.value = "delayed";
     act(() => {
@@ -241,7 +241,7 @@ describe("App", () => {
     expect(resetButton).not.toBeNull();
 
     act(() => {
-      resetButton.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
+      resetButton!.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     });
 
     expect(statusSelect.value).toBe("all");
@@ -288,27 +288,27 @@ describe("App", () => {
 
   it("keeps abnormal capability tile color aligned with status after a manual refresh", () => {
     const { dom, container } = renderDashboard();
-    const refreshButton = container.querySelector(".icon-button");
+    const refreshButton = container.querySelector(".icon-button")!;
     const tiles = container.querySelectorAll(".capability-tile");
 
     act(() => {
       refreshButton.dispatchEvent(new dom.window.Event("click", { bubbles: true }));
     });
 
-    expect(tiles[3].querySelector(".state-badge").classList.contains("warning")).toBe(true);
-    expect(tiles[3].querySelector(".freshness-bar").classList.contains("freshness-warning")).toBe(
+    expect(tiles[3].querySelector(".state-badge")!.classList.contains("warning")).toBe(true);
+    expect(tiles[3].querySelector(".freshness-bar")!.classList.contains("freshness-warning")).toBe(
       true,
     );
-    expect(tiles[10].querySelector(".state-badge").classList.contains("danger")).toBe(true);
-    expect(tiles[10].querySelector(".freshness-bar").classList.contains("freshness-danger")).toBe(
+    expect(tiles[10].querySelector(".state-badge")!.classList.contains("danger")).toBe(true);
+    expect(tiles[10].querySelector(".freshness-bar")!.classList.contains("freshness-danger")).toBe(
       true,
     );
   });
 
   it("toggles automatic refresh from the sidebar switch", () => {
     const { dom, container } = renderDashboard();
-    const refreshToggle = container.querySelector(".refresh-toggle");
-    const livePill = container.querySelector(".live-pill");
+    const refreshToggle = container.querySelector(".refresh-toggle")!;
+    const livePill = container.querySelector(".live-pill")!;
 
     expect(refreshToggle).not.toBeNull();
     expect(refreshToggle.getAttribute("aria-checked")).toBe("true");
@@ -331,7 +331,7 @@ describe("App", () => {
 
   it("filters the event stream to abnormal events", () => {
     const { dom, container } = renderDashboard();
-    const eventFilter = container.querySelector(".event-toolbar select");
+    const eventFilter = container.querySelector(".event-toolbar select") as HTMLSelectElement;
 
     expect(container.querySelectorAll(".event-row")).toHaveLength(10);
 
@@ -348,7 +348,7 @@ describe("App", () => {
 
   it("filters the event stream to recovery events", () => {
     const { dom, container } = renderDashboard();
-    const eventFilter = container.querySelector(".event-toolbar select");
+    const eventFilter = container.querySelector(".event-toolbar select") as HTMLSelectElement;
 
     eventFilter.value = "recover";
     act(() => {

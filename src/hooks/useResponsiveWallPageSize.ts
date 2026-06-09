@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { getResponsiveWallPageSize } from "../utils/dashboardModel.js";
+import { getResponsiveWallPageSize } from "../utils/dashboardModel";
 
-function getCurrentWallPageSize() {
+function getCurrentWallPageSize(): number {
   if (typeof window === "undefined") {
     return getResponsiveWallPageSize(1440);
   }
@@ -9,7 +9,7 @@ function getCurrentWallPageSize() {
   return getResponsiveWallPageSize(window.innerWidth);
 }
 
-export function useResponsiveWallPageSize() {
+export function useResponsiveWallPageSize(): number {
   const [wallPageSize, setWallPageSize] = useState(getCurrentWallPageSize);
 
   useEffect(() => {

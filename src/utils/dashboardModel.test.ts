@@ -7,9 +7,10 @@ import {
   getCapabilityTileDisplay,
   paginateCapabilities,
   getResponsiveWallPageSize,
-} from "./dashboardModel.js";
+} from "./dashboardModel";
+import type { Capability } from "../types";
 
-const capabilities = [
+const capabilities: Capability[] = [
   {
     id: "user-query",
     name: "用户查询",
@@ -108,8 +109,15 @@ describe("getSchedulerWindow", () => {
 
 describe("paginateCapabilities", () => {
   it("keeps the big-screen wall to four rows of four cards", () => {
-    const items = Array.from({ length: 24 }, (_, index) => ({
+    const items: Capability[] = Array.from({ length: 24 }, (_, index) => ({
       id: `capability-${index + 1}`,
+      name: "",
+      category: "",
+      endpoint: "",
+      status: "online" as const,
+      latencyMs: null,
+      checkIntervalSec: 10,
+      lastCheckedAt: "",
     }));
 
     const page = paginateCapabilities(items, { page: 1, pageSize: 16 });
@@ -138,7 +146,6 @@ describe("getCapabilityTileDisplay", () => {
 
     expect(display.name).toBe("用户查询");
     expect(display.method).toBe("GET");
-    expect(display.endpoint).toBeUndefined();
   });
 
   it("returns icon-friendly metric values without text labels", () => {

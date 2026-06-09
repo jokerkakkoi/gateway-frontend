@@ -1,4 +1,6 @@
-export const capabilitySeed = [
+import type { Capability, CapabilitySeedRow, DashboardEvent, DashboardSnapshot, EventSeedRow } from "../../types";
+
+export const capabilitySeed: CapabilitySeedRow[] = [
   ["user-query", "用户查询", "用户相关", "GET /api/v1/users", "online", 28, 10, 5],
   ["user-create", "用户创建", "用户相关", "POST /api/v1/users", "online", 36, 30, 18],
   ["user-update", "用户更新", "用户相关", "PUT /api/v1/users", "online", 31, 30, 32],
@@ -25,7 +27,7 @@ export const capabilitySeed = [
   ["third-auth", "第三方授权", "第三方集成", "POST /api/v1/oauth/token", "online", 138, 180, 88],
 ];
 
-export const eventSeed = [
+export const eventSeed: EventSeedRow[] = [
   ["恢复", "支付回调接收", "POST /api/v1/pay/callback", "响应正常 (45ms)", "online", 8],
   ["恢复", "商品详情", "GET /api/v1/products/{id}", "延迟恢复 (120ms)", "online", 24],
   ["延迟", "订单取消", "POST /api/v1/orders/cancel", "延迟升高 (654ms)", "delayed", 32],
@@ -38,7 +40,7 @@ export const eventSeed = [
   ["离线", "短信发送", "POST /api/v1/sms/send", "HTTP 503", "offline", 154],
 ];
 
-export function createInitialSnapshot(now = new Date()) {
+export function createInitialSnapshot(now: Date = new Date()): DashboardSnapshot {
   return {
     lastSyncAt: now,
     capabilities: capabilitySeed.map((item) => toCapability(item, now)),
@@ -46,7 +48,7 @@ export function createInitialSnapshot(now = new Date()) {
   };
 }
 
-export function refreshSnapshot(snapshot, now = new Date()) {
+export function refreshSnapshot(snapshot: DashboardSnapshot, now: Date = new Date()): DashboardSnapshot {
   const nextCapabilities = snapshot.capabilities.map((capability, index) => {
     const lastChecked = new Date(capability.lastCheckedAt);
     const ageSec = Math.round((now.getTime() - lastChecked.getTime()) / 1000);
@@ -75,7 +77,7 @@ export function refreshSnapshot(snapshot, now = new Date()) {
   };
 }
 
-function toCapability(item, now) {
+function toCapability(item: CapabilitySeedRow, now: Date): Capability {
   const [
     id,
     name,
@@ -99,7 +101,7 @@ function toCapability(item, now) {
   };
 }
 
-function toEvent(item, now, index) {
+function toEvent(item: EventSeedRow, now: Date, index: number): DashboardEvent {
   const [type, capabilityName, endpoint, message, status, ageSec] = item;
 
   return {

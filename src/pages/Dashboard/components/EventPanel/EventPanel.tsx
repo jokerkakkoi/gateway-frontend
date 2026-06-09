@@ -1,7 +1,16 @@
-import { formatClock, formatRelativeSeconds } from "../../../../utils/dashboardModel.js";
-import { statusMeta } from "../../dashboardMeta.jsx";
+import type { Capability, DashboardEvent } from "../../../../types";
+import { formatClock, formatRelativeSeconds } from "../../../../utils/dashboardModel";
+import { statusMeta } from "../../dashboardMeta";
 
-export function EventPanel({ eventFilter, events, now, onEventFilterChange, selectedCapability }) {
+interface EventPanelProps {
+  eventFilter: string;
+  events: DashboardEvent[];
+  now: Date;
+  onEventFilterChange: (filter: string) => void;
+  selectedCapability: Capability | undefined;
+}
+
+export function EventPanel({ eventFilter, events, now, onEventFilterChange, selectedCapability }: EventPanelProps) {
   return (
     <aside className="event-panel">
       <div className="event-toolbar">

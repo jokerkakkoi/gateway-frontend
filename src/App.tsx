@@ -1,5 +1,5 @@
 
-import { DashboardPage } from "./pages/Dashboard/index.js";
+import { DashboardPage } from "./pages/Dashboard/index";
 
 export function App() {
   return <DashboardPage />;
